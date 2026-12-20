@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KisanMitra - किसान की जानकारी</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7f1;
+    color: #26382b;
+}
+
+header {
+    background: #245c38;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 760px;
+    margin: 35px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
+h1 {
+    color: #245c38;
+    margin-bottom: 10px;
+    font-size: 27px;
+}
+
+.intro {
+    color: #68746a;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 19px 0 8px;
+    font-size: 16px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5ca;
+    border-radius: 6px;
+    background: white;
+    font-size: 16px;
+    color: #26382b;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #4d895d;
+    border-color: #4d895d;
+}
+
+small {
+    display: block;
+    color: #788278;
+    margin-top: 6px;
+}
+
+button {
+    width: 100%;
+    margin-top: 28px;
+    padding: 15px;
+    background: #28633c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #194b2c;
+}
+
+#reportBox {
+    display: none;
+}
+
+.file-button {
+    display: inline-block;
+    background: #28633c;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+#fileName {
+    display: block;
+    margin-top: 10px;
+    color: #68746a;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #758075;
+}
+
+.message {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
+.success {
+    background: #e7f5e9;
+    color: #205b2e;
+    border: 1px solid #b7dfbd;
+}
+
+.error {
+    background: #fff0ee;
+    color: #a3261c;
+    border: 1px solid #f0c2bd;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 18px 12px;
+        padding: 20px;
+    }
+
+    header {
+        padding: 16px 5%;
+    }
+}
+</style>
+</head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<body>
+
+<header>
+    <div class="logo">KisanMitra</div>
+    <a href="/">होम पेज</a>
+</header>
+
+<div class="container">
+
+    <h1>किसान की जानकारी</h1>
+
+    <p class="intro">
+        नमस्कार किसान भाई! अपनी खेती के बारे में कुछ आसान जानकारी दें।
+        इससे हम आपके खेत के लिए सही फसल सुझाने में मदद कर सकेंगे।
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form id="farmerForm" method="POST" action="/form" enctype="multipart/form-data">
+
+        <label>आप किस राज्य में रहते हैं?</label>
+        <select id="state" name="state" required>
+            <option value="">राज्य चुनें</option>
+        </select>
+
+        <label>आपका जिला कौन-सा है?</label>
+        <select id="district" name="district" required disabled>
+            <option value="">पहले राज्य चुनें</option>
+        </select>
+
+        <label>आपके खेत की मिट्टी कैसी है?</label>
+        <select name="soil_type" required>
+            <option value="">मिट्टी चुनें</option>
+            <option value="काली मिट्टी">काली मिट्टी</option>
+            <option value="लाल मिट्टी">लाल मिट्टी</option>
+            <option value="रेतीली मिट्टी">रेतीली मिट्टी</option>
+            <option value="चिकनी मिट्टी">चिकनी मिट्टी</option>
+            <option value="दोमट मिट्टी">दोमट मिट्टी</option>
+            <option value="पता नहीं">पता नहीं</option>
+        </select>
+
+        <label>आपके पास कितनी जमीन है?</label>
+        <select name="land_area" required>
+            <option value="">जमीन चुनें</option>
+            <option value="1 एकड़ से कम">1 एकड़ से कम</option>
+            <option value="1 से 2 एकड़">1 से 2 एकड़</option>
+            <option value="2 से 5 एकड़">2 से 5 एकड़</option>
+            <option value="5 से 10 एकड़">5 से 10 एकड़</option>
+            <option value="10 एकड़ से अधिक">10 एकड़ से अधिक</option>
+        </select>
+
+        <label>आपके खेत में पानी कितना मिलता है?</label>
+        <select name="water_availability" required>
+            <option value="">पानी की स्थिति चुनें</option>
+            <option value="पर्याप्त पानी">पर्याप्त पानी</option>
+            <option value="थोड़ा पानी">थोड़ा पानी</option>
+            <option value="बहुत कम पानी">बहुत कम पानी</option>
+            <option value="केवल बारिश">केवल बारिश का पानी</option>
+            <option value="पता नहीं">पता नहीं</option>
+        </select>
+
+        <label>आप किस मौसम में फसल उगाना चाहते हैं?</label>
+        <select name="season" required>
+            <option value="">मौसम चुनें</option>
+            <option value="खरीफ">बरसात का मौसम</option>
+            <option value="रबी">सर्दी का मौसम</option>
+            <option value="जायद">गर्मी का मौसम</option>
+        </select>
+
+        <label>पिछली बार आपके खेत में कौन-सी फसल थी?</label>
+        <select name="previous_crop">
+            <option value="">फसल चुनें</option>
+            <option value="गेहूं">गेहूं</option>
+            <option value="धान">धान</option>
+            <option value="सोयाबीन">सोयाबीन</option>
+            <option value="मक्का">मक्का</option>
+            <option value="चना">चना</option>
+            <option value="सरसों">सरसों</option>
+            <option value="कपास">कपास</option>
+            <option value="अरहर">अरहर</option>
+            <option value="मूंग">मूंग</option>
+            <option value="अन्य">अन्य</option>
+            <option value="पता नहीं">पता नहीं</option>
+        </select>
+
+        <label>क्या आपके पास मिट्टी की जांच की रिपोर्ट है?</label>
+        <select id="soilReport" name="has_soil_report" required>
+            <option value="">विकल्प चुनें</option>
+            <option value="yes">हाँ</option>
+            <option value="no">नहीं</option>
+        </select>
+
+        <div id="reportBox">
+
+            <label>मिट्टी की रिपोर्ट यहाँ डालें</label>
+
+            <label for="soilFile" class="file-button">
+                रिपोर्ट की फ़ाइल चुनें
+            </label>
+
+            <input
+                type="file"
+                id="soilFile"
+                name="soil_report"
+                accept=".pdf,.jpg,.jpeg,.png"
+                hidden
+            >
+
+            <span id="fileName">
+                अभी कोई फ़ाइल नहीं चुनी गई
+            </span>
+
+            <small>आप PDF या फोटो अपलोड कर सकते हैं। अधिकतम फ़ाइल आकार 10 MB है।</small>
+
+        </div>
+
+        <button type="submit">जानकारी जमा करें</button>
+
+    </form>
+</div>
+
+<footer>
+    © 2026 KisanMitra | किसानों की मदद के लिए
+</footer>
+
+<script>
+
+// राज्य और जिले
+
+const districts = {
+"आंध्र प्रदेश": ["विशाखापत्तनम","विजयवाड़ा","गुंटूर","तिरुपति","कुरनूल","नेल्लोर","काकीनाडा"],
+"अरुणाचल प्रदेश": ["ईटानगर क्षेत्र","तवांग","पापुम पारे","नामसाई","पासीघाट","जीरो"],
+"असम": ["गुवाहाटी क्षेत्र","डिब्रूगढ़","जोरहाट","सिलचर","नगांव","तेजपुर"],
+"बिहार": ["पटना","गया","मुजफ्फरपुर","भागलपुर","दरभंगा","पूर्णिया","नालंदा"],
+"छत्तीसगढ़": ["रायपुर","बिलासपुर","दुर्ग","कोरबा","रायगढ़","जगदलपुर","राजनांदगांव"],
+"गोवा": ["उत्तरी गोवा","दक्षिणी गोवा"],
+"गुजरात": ["अहमदाबाद","सूरत","वडोदरा","राजकोट","जामनगर","भावनगर","आनंद","कच्छ"],
+"हरियाणा": ["गुरुग्राम","फरीदाबाद","हिसार","रोहतक","करनाल","पानीपत","अंबाला"],
+"हिमाचल प्रदेश": ["शिमला","कांगड़ा","मंडी","कुल्लू","सोलन","ऊना","चंबा"],
+"झारखंड": ["रांची","धनबाद","जमशेदपुर","बोकारो","हजारीबाग","देवघर","गिरिडीह"],
+"कर्नाटक": ["बेंगलुरु","मैसूर","मैंगलोर","हुबली","बेलगावी","धारवाड़","कलाबुरगी"],
+"केरल": ["तिरुवनंतपुरम","कोच्चि","कोझिकोड","त्रिशूर","कोल्लम","कन्नूर","अलप्पुझा"],
+"मध्य प्रदेश": ["भोपाल","इंदौर","ग्वालियर","जबलपुर","उज्जैन","रीवा","सागर","सतना","मुरैना","भिंड","दतिया","शिवपुरी","गुना","विदिशा","देवास","धार","रतलाम","मंदसौर","नीमच","खरगोन","खंडवा","बैतूल","छिंदवाड़ा","सिवनी","बालाघाट","कटनी","दमोह","पन्ना","छतरपुर","टीकमगढ़","शहडोल","सीधी","सिंगरौली","श्योपुर","राजगढ़","सीहोर","नर्मदापुरम"],
+"महाराष्ट्र": ["मुंबई","पुणे","नागपुर","नासिक","ठाणे","कोल्हापुर","सोलापुर","औरंगाबाद क्षेत्र","अमरावती","लातूर"],
+"मणिपुर": ["इंफाल पूर्व","इंफाल पश्चिम","थौबल","चुराचांदपुर","बिष्णुपुर","उखरुल"],
+"मेघालय": ["पूर्वी खासी हिल्स","पश्चिमी गारो हिल्स","री-भोई","जैंतिया हिल्स","पूर्वी गारो हिल्स"],
+"मिजोरम": ["आइजोल","लुंगलेई","चम्फाई","कोलासिब","सेरछिप"],
+"नागालैंड": ["कोहिमा","दीमापुर","मोकोकचुंग","वोखा","फेक","तुएनसांग"],
+"ओडिशा": ["भुवनेश्वर क्षेत्र","कटक","पुरी","गंजाम","संबलपुर","बालासोर","कोरापुट"],
+"पंजाब": ["अमृतसर","लुधियाना","पटियाला","जालंधर","बठिंडा","मोगा","होशियारपुर"],
+"राजस्थान": ["जयपुर","जोधपुर","उदयपुर","कोटा","अजमेर","बीकानेर","अलवर","सीकर","भरतपुर","भीलवाड़ा"],
+"सिक्किम": ["गंगटोक","नामची","गेजिंग","मंगन","पाक्योंग"],
+"तमिलनाडु": ["चेन्नई","कोयंबटूर","मदुरै","तिरुचिरापल्ली","सलेम","तिरुपुर","तंजावुर"],
+"तेलंगाना": ["हैदराबाद","वारंगल","करीमनगर","निजामाबाद","खम्मम","नलगोंडा"],
+"त्रिपुरा": ["अगरतला क्षेत्र","धलाई","गोमती","उत्तरी त्रिपुरा","सिपाहीजला"],
+"उत्तर प्रदेश": ["लखनऊ","कानपुर नगर","आगरा","वाराणसी","प्रयागराज","गोरखपुर","मेरठ","बरेली","गाजियाबाद","झांसी","मथुरा","अलीगढ़"],
+"उत्तराखंड": ["देहरादून","हरिद्वार","नैनीताल","उधम सिंह नगर","अल्मोड़ा","पौड़ी गढ़वाल","टिहरी गढ़वाल"],
+"पश्चिम बंगाल": ["कोलकाता","हावड़ा","दार्जिलिंग","मुर्शिदाबाद","नदिया","बर्धमान","जलपाईगुड़ी","मालदा"],
+"अंडमान और निकोबार द्वीपसमूह": ["दक्षिण अंडमान","उत्तर और मध्य अंडमान","निकोबार"],
+"चंडीगढ़": ["चंडीगढ़"],
+"दादरा और नगर हवेली तथा दमन और दीव": ["दादरा और नगर हवेली","दमन","दीव"],
+"दिल्ली": ["नई दिल्ली","उत्तर दिल्ली","दक्षिण दिल्ली","पूर्वी दिल्ली","पश्चिमी दिल्ली","उत्तर-पश्चिम दिल्ली"],
+"जम्मू और कश्मीर": ["श्रीनगर","जम्मू","अनंतनाग","बारामूला","उधमपुर","कठुआ","राजौरी"],
+"लद्दाख": ["लेह","कारगिल"],
+"लक्षद्वीप": ["कवरत्ती","अगत्ती","मिनिकॉय","अंद्रोत"],
+"पुदुचेरी": ["पुदुचेरी","कराईकल","माहे","यानम"]
+};
+
+// राज्य और जिला चुनने की व्यवस्था
+
+const stateSelect = document.getElementById("state");
+const districtSelect = document.getElementById("district");
+
+// सभी राज्यों को दिखाना
+
+Object.keys(districts).sort().forEach(function(state) {
+    const option = document.createElement("option");
+    option.value = state;
+    option.textContent = state;
+    stateSelect.appendChild(option);
+});
+
+// राज्य बदलने पर जिले दिखाना
+
+stateSelect.addEventListener("change", function() {
+
+    const selectedState = stateSelect.value;
+
+    districtSelect.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "जिला चुनें";
+    districtSelect.appendChild(defaultOption);
+
+    districtSelect.disabled = true;
+
+    if (selectedState && districts[selectedState]) {
+
+        districts[selectedState].forEach(function(district) {
+
+            const option = document.createElement("option");
+            option.value = district;
+            option.textContent = district;
+
+            districtSelect.appendChild(option);
+
+        });
+
+        districtSelect.disabled = false;
+    }
+
+});
+
+// रिपोर्ट दिखाना या छिपाना
+
+const soilReport = document.getElementById("soilReport");
+const reportBox = document.getElementById("reportBox");
+const soilFile = document.getElementById("soilFile");
+
+soilReport.addEventListener("change", function() {
+
+    const showReport = this.value === "yes";
+
+    reportBox.style.display = showReport ? "block" : "none";
+    soilFile.required = showReport;
+
+    if (!showReport) {
+        soilFile.value = "";
+        document.getElementById("fileName").textContent =
+            "अभी कोई फ़ाइल नहीं चुनी गई";
+    }
+
+});
+
+// चुनी हुई फाइल का नाम
+
+soilFile.addEventListener("change", function() {
+
+    document.getElementById("fileName").textContent =
+        this.files.length > 0
+        ? this.files[0].name
+        : "अभी कोई फ़ाइल नहीं चुनी गई";
+
+});
+
+</script>
+
+</body>
+</html>

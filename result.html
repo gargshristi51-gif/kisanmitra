@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>किसानमित्र - आपकी फसल सलाह</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f7ef;
+    color: #263b2b;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 20px auto;
+    background: white;
+    padding: 28px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px #00000010;
+}
+
+.header {
+    color: #24743b;
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.main-card {
+    background: #eaf6e9;
+    border: 1px solid #c9e6c8;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.tag {
+    color: #24743b;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.main-card h1 {
+    font-size: 35px;
+    color: #216b35;
+    margin: 12px 0;
+}
+
+.main-card p {
+    line-height: 1.7;
+    margin-top: 10px;
+}
+
+.section {
+    margin: 25px 0;
+}
+
+.section h2 {
+    color: #24743b;
+    font-size: 21px;
+    margin-bottom: 14px;
+}
+
+.reason-card {
+    background: #f5f9f3;
+    padding: 18px;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.crop-card {
+    border: 1px solid #e0e9dc;
+    padding: 18px;
+    border-radius: 10px;
+    margin: 12px 0;
+}
+
+.crop-card h3 {
+    color: #24743b;
+    margin-bottom: 10px;
+}
+
+.crop-card p {
+    line-height: 1.7;
+}
+
+.notice {
+    background: #fff7e5;
+    padding: 16px;
+    border-radius: 10px;
+    line-height: 1.7;
+    margin-top: 22px;
+}
+
+.buttons {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.buttons a {
+    display: inline-block;
+    background: #24743b;
+    color: white;
+    padding: 13px 22px;
+    text-decoration: none;
+    border-radius: 8px;
+    margin: 5px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 18px;
+    }
+
+    .main-card h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">🌱 किसानमित्र</div>
+
+{% if recommendations %}
+
+<div class="main-card">
+
+<div class="tag">आपके खेत के लिए फसल सुझाव</div>
+
+<h1>{{ recommendations[0].name }}</h1>
+
+<p>
+आपके द्वारा दी गई मिट्टी और मौसम की जानकारी
+के आधार पर इस फसल को शुरुआती विकल्प के रूप में
+सुझाया गया है।
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>यह फसल क्यों सुझाई गई?</h2>
+
+<div class="reason-card">
+
+<p>{{ recommendations[0].reason }}</p>
+
+<p>{{ recommendations[0].crop_info }}</p>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>पानी की उपलब्धता के अनुसार सलाह</h2>
+
+<div class="reason-card">
+
+{{ recommendations[0].water_note }}
+
+</div>
+
+</div>
+
+{% if recommendations|length > 1 %}
+
+<div class="section">
+
+<h2>अन्य फसल विकल्प</h2>
+
+{% for crop in recommendations[1:] %}
+
+<div class="crop-card">
+
+<h3>{{ crop.name }}</h3>
+
+<p>{{ crop.reason }}</p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+{% else %}
+
+<div class="notice">
+आपकी जानकारी के आधार पर अभी फसल का सुझाव उपलब्ध नहीं है।
+कृपया मिट्टी और मौसम की जानकारी जाँचें।
+</div>
+
+{% endif %}
+
+<div class="notice">
+
+<strong>जरूरी सलाह:</strong>
+
+ये शुरुआती सुझाव हैं, अंतिम कृषि सलाह नहीं।
+फसल चुनने से पहले अपने क्षेत्र की मिट्टी,
+मौसम और पानी की उपलब्धता की जाँच करें।
+
+मिट्टी की जाँच की रिपोर्ट अभी इस सुझाव में
+शामिल नहीं की जा रही है।
+
+</div>
+
+<div class="buttons">
+
+<a href="{{ url_for('farmer_form') }}">
+दोबारा जानकारी भरें
+</a>
+
+<a href="{{ url_for('home') }}">
+मुख्य पृष्ठ
+</a>
+
+</div>
+
+</div>
+
+</body>
+</html>
+
+
